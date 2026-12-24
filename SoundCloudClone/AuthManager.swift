@@ -100,11 +100,16 @@ final class AuthManager: ObservableObject {
     }
 }
 
-extension AuthManager: ASWebAuthenticationSessionWebBrowserPresentationContextProvider {
-    nonisolated func presentationContext(for session: ASWebAuthenticationSession) -> (any UIContextProviding)? {
-        UIApplication.shared.connectedScenes
+extension AuthManager: ASWebAuthenticationPresentationContextProviding {
+    nonisolated func presentationContext(for session: ASWebAuthenticationSession) -> UIWindowScene {
+        let scenes = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first(where: \.isKeyWindow)
+        return scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first!
+    }
+
+    nonisolated func presentationAnchor(for session: ASWebAuthenticationSession) -> UIWindow {
+        let scenes = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+        return scenes.flatMap { $0.windows }.first(where: { $0.isKeyWindow }) ?? UIWindow()
     }
 }
