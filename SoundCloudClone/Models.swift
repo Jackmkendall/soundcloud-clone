@@ -47,8 +47,9 @@ struct SCTrack: Codable, Identifiable {
         permalinkUrl = try? c.decodeIfPresent(String.self, forKey: .permalinkUrl)
         description = try? c.decodeIfPresent(String.self, forKey: .description)
         let media = try? c.decode(Media.self, forKey: .media)
-        streamUrl = media?.transcodings?
-            .first(where: { $0.url?.contains("/stream/hls") == true })?.url
+        streamUrl = (try? c.decodeIfPresent(String.self, forKey: .streamUrl))
+            ?? media?.transcodings?
+                .first(where: { $0.url?.contains("/stream/hls") == true })?.url
             ?? media?.transcodings?.first?.url
     }
 

@@ -16,6 +16,7 @@ struct TrackRow: View {
     let track: SCTrack
     @EnvironmentObject var likes: LikeStore
     @EnvironmentObject var player: PlayerManager
+    @EnvironmentObject var auth: AuthManager
 
     var body: some View {
         NavigationLink(value: track) {
@@ -43,6 +44,10 @@ struct TrackRow: View {
                 }
                 Button {
                     likes.toggle(track)
+                    // Match the real app: sync the like to SoundCloud when signed in.
+                    guard let token = auth.token else { return }
+                    let nowLiked = likes.isLiked(track.id)
+                    Task { _ = await SoundCloudAPI.setTrackLiked(trackId: track.id, liked: nowLiked, token: token) }
                 } label: {
                     Image(systemName: likes.isLiked(track.id) ? "heart.fill" : "heart")
                         .foregroundColor(likes.isLiked(track.id) ? Theme.orange : Theme.textSecondary)

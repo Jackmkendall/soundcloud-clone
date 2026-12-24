@@ -118,7 +118,13 @@ extension AuthManager: ASWebAuthenticationPresentationContextProviding {
     nonisolated func presentationContext(for session: ASWebAuthenticationSession) -> UIWindowScene {
         let scenes = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
-        return scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first!
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive })
+            ?? scenes.first else {
+            // Login is always tapped from the foreground app, so this is only a
+            // theoretical safety net; fail loudly instead of crashing on a nil scene.
+            fatalError("AuthManager: no window scene available to present login")
+        }
+        return scene
     }
 
     nonisolated func presentationAnchor(for session: ASWebAuthenticationSession) -> UIWindow {
