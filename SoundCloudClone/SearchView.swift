@@ -2,7 +2,6 @@ import SwiftUI
 
 /// Search for tracks and people, like the real app's Search tab.
 struct SearchView: View {
-    @EnvironmentObject var player: PlayerManager
     @State private var query = ""
     @State private var mode: Mode = .tracks
     @State private var tracks: [SCTrack] = []
@@ -30,10 +29,8 @@ struct SearchView: View {
                         Text(errorMessage).foregroundColor(.gray)
                     } else if mode == .tracks {
                         ForEach(tracks) { track in
-                            TrackRow(track: track) {
-                                player.playQueue(tracks, start: track)
-                            }
-                            .listRowBackground(Theme.background)
+                            TrackRow(track: track)
+                                .listRowBackground(Theme.background)
                         }
                     } else {
                         ForEach(users) { user in
@@ -57,6 +54,9 @@ struct SearchView: View {
             }
             .navigationDestination(for: SCUser.self) { user in
                 UserProfileView(user: user)
+            }
+            .navigationDestination(for: SCTrack.self) { track in
+                TrackDetailView(track: track)
             }
             .background(Theme.background)
         }

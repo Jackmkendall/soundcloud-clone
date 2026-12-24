@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Home feed: genre sections of real SoundCloud tracks, pull-to-refresh.
+/// Home feed: genre chips, genre sections of real SoundCloud tracks, pull-to-refresh.
 struct HomeView: View {
-    @EnvironmentObject var player: PlayerManager
+    static let genres = ["Hip-Hop", "Electronic", "Rock", "Pop", "Jazz", "Classical", "Indie", "Loops"]
+
     @State private var sections: [(String, [SCTrack])] = []
     @State private var isLoading = true
     @State private var errorMessage: String?
@@ -29,6 +30,25 @@ struct HomeView: View {
                 } else {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 20) {
+                            // Explore genres row
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 10) {
+                                    ForEach(Self.genres, id: \.self) { genre in
+                                        NavigationLink(value: genre) {
+                                            Text(genre)
+                                                .font(.system(size: 13, weight: .semibold))
+                                                .foregroundColor(.white)
+                                                .padding(.vertical, 8)
+                                                .padding(.horizontal, 14)
+                                                .background(Theme.card)
+                                                .clipShape(Capsule())
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                                .padding(.horizontal)
+                            }
+
                             ForEach(sections, id: \.0) { name, tracks in
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(name)
@@ -36,10 +56,8 @@ struct HomeView: View {
                                         .foregroundColor(.white)
                                         .padding(.horizontal)
                                     ForEach(tracks) { track in
-                                        TrackRow(track: track) {
-                                            player.playQueue(tracks, start: track)
-                                        }
-                                        .padding(.horizontal)
+                                        TrackRow(track: track)
+                                            .padding(.horizontal)
                                     }
                                 }
                             }
@@ -61,6 +79,12 @@ struct HomeView: View {
                     }
                 }
             }
+            .navigationDestination(for: SCTrack.self) { track in
+                TrackDetailView(track: track)
+            }
+            .navigationDestination(for: String.self) { genre in
+                GenreResultsView(genre: genre)
+            }
             .background(Theme.background)
         }
         .task { await load() }
@@ -74,6 +98,65 @@ struct HomeView: View {
         } catch {
             if sections.isEmpty {
                 errorMessage = "Couldn't reach SoundCloud. Check your connection and tap Retry."
+            }
+        }
+        isLoading = false
+    }
+}
+
+/// Results for one genre chip: a track search for the genre name.
+struct GenreResultsView: View {
+    let genre: String
+    @State private var tracks: [SCTrack] = []
+    @State private var isLoading = true
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Group {
+            if isLoading {
+                VStack(spacing: 12) {
+                    ProgressView()
+                    Text("Searching SoundCloud…")
+                        .foregroundColor(.gray)
+                }
+            } else if let errorMessage {
+                VStack(spacing: 12) {
+                    Text(errorMessage)
+                        .foregroundColor(.gray)
+                    Button("Retry") { Task { await load() } }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.orange)
+                }
+            } else if tracks.isEmpty {
+                Text("No tracks found for \(genre).")
+                    .foregroundColor(.gray)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(tracks) { track in
+                            TrackRow(track: track)
+                                .padding(.horizontal)
+                        }
+                    }
+                    .padding(.vertical)
+                }
+                .refreshable { await load() }
+            }
+        }
+        .navigationTitle(genre)
+        .navigationBarTitleDisplayMode(.inline)
+        .background(Theme.background)
+        .task { await load() }
+    }
+
+    private func load() async {
+        isLoading = tracks.isEmpty
+        errorMessage = nil
+        do {
+            tracks = try await SoundCloudAPI.searchTracks(genre)
+        } catch {
+            if tracks.isEmpty {
+                errorMessage = "Couldn't load results. Tap Retry."
             }
         }
         isLoading = false

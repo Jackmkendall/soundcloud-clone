@@ -2,7 +2,6 @@ import SwiftUI
 
 /// Library: your liked tracks, persisted across launches.
 struct LibraryView: View {
-    @EnvironmentObject var player: PlayerManager
     @EnvironmentObject var likes: LikeStore
 
     var body: some View {
@@ -22,16 +21,17 @@ struct LibraryView: View {
                 } else {
                     List {
                         ForEach(likes.liked) { track in
-                            TrackRow(track: track) {
-                                player.playQueue(likes.liked, start: track)
-                            }
-                            .listRowBackground(Theme.background)
+                            TrackRow(track: track)
+                                .listRowBackground(Theme.background)
                         }
                     }
                     .listStyle(.plain)
                 }
             }
             .navigationTitle("Library")
+            .navigationDestination(for: SCTrack.self) { track in
+                TrackDetailView(track: track)
+            }
             .background(Theme.background)
         }
     }

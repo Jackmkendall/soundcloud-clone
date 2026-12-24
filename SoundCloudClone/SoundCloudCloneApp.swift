@@ -4,12 +4,14 @@ import SwiftUI
 struct SoundCloudCloneApp: App {
     @StateObject private var player = PlayerManager()
     @StateObject private var likes = LikeStore()
+    @StateObject private var auth = AuthManager()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(player)
                 .environmentObject(likes)
+                .environmentObject(auth)
                 .preferredColorScheme(.dark)
         }
     }
@@ -28,6 +30,8 @@ struct ContentView: View {
                     .tabItem { Label("Search", systemImage: "magnifyingglass") }
                 LibraryView()
                     .tabItem { Label("Library", systemImage: "music.note.list") }
+                AccountView()
+                    .tabItem { Label("Account", systemImage: "person.crop.circle") }
             }
             if player.currentTrack != nil {
                 MiniPlayerBar(onTap: { showNowPlaying = true })

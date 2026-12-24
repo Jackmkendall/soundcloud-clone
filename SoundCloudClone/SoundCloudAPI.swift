@@ -25,10 +25,14 @@ enum SoundCloudAPI {
         clientId = String(html[range])
     }
 
-    private static func apiURL(path: String, params: [String: String]) -> URL {
+    /// The client id currently in use — the OAuth flow needs it too.
+    static var currentClientId: String { clientId }
+
+    private static func apiURL(path: String, params: [String: String], token: String? = nil) -> URL {
         var comps = URLComponents(string: "https://api-v2.soundcloud.com" + path)
         var items = params
         items["client_id"] = clientId
+        if let token { items["oauth_token"] = token }
         var queryItems: [URLQueryItem] = []
         for (key, value) in items {
             queryItems.append(URLQueryItem(name: key, value: value))
@@ -38,10 +42,11 @@ enum SoundCloudAPI {
     }
 
     /// GET + decode, retrying once with a refreshed client id on 401/403.
+    /// Pass `token` to authenticate as the signed-in user.
     private static func fetchJSON<T: Decodable>(
-        path: String, params: [String: String]
+        path: String, params: [String: String], token: String? = nil
     ) async throws -> T {
-        var url = apiURL(path: path, params: params)
+        var url = apiURL(path: path, params: params, token: token)
         for attempt in 0..<2 {
             var req = URLRequest(url: url)
             req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
@@ -49,7 +54,7 @@ enum SoundCloudAPI {
             if let http = response as? HTTPURLResponse,
                (http.statusCode == 401 || http.statusCode == 403), attempt == 0 {
                 await refreshClientId()
-                url = apiURL(path: path, params: params)
+                url = apiURL(path: path, params: params, token: token)
                 continue
             }
             return try JSONDecoder().decode(T.self, from: data)
@@ -97,5 +102,48 @@ enum SoundCloudAPI {
             ("Electronic", try await electronic),
             ("Rock", try await rock),
         ]
+    }
+
+    /// The signed-in user's profile (needs the OAuth token).
+    static func fetchMe(token: String) async throws -> SCUser {
+        try await fetchJSON(path: "/me", params: [:], token: token)
+    }
+
+    /// Tracks the signed-in user has liked (needs the OAuth token).
+    static func fetchUserLikes(userId: Int, token: String, limit: Int = 50) async throws -> [SCTrack] {
+        let resp: SCSearchResponse = try await fetchJSON(
+            path: "/users/\(userId)/likes",
+            params: ["limit": String(limit)],
+            token: token
+        )
+        return resp.collection ?? []
+    }
+
+    /// Best-effort like toggle on SoundCloud: tries the v2 /liking endpoint
+    /// first, then falls back to the classic v1 /like endpoint. Returns true
+    /// when a server accepted the change; failures never throw.
+    @discardableResult
+    static func setTrackLiked(trackId: Int, liked: Bool, token: String) async -> Bool {
+        let attempts: [(String, String)] = [
+            ("https://api-v2.soundcloud.com/tracks/\(trackId)/liking", "POST"),
+            ("https://api.soundcloud.com/tracks/\(trackId)/like", liked ? "PUT" : "DELETE"),
+        ]
+        for (base, method) in attempts {
+            var comps = URLComponents(string: base)
+            comps?.queryItems = [
+                URLQueryItem(name: "client_id", value: clientId),
+                URLQueryItem(name: "oauth_token", value: token),
+            ]
+            guard let url = comps?.url else { continue }
+            var req = URLRequest(url: url)
+            req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+            req.httpMethod = method
+            if let (_, response) = try? await URLSession.shared.data(for: req),
+               let http = response as? HTTPURLResponse,
+               (200..<300).contains(http.statusCode) {
+                return true
+            }
+        }
+        return false
     }
 }

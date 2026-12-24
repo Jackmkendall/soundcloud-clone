@@ -8,14 +8,14 @@ enum Theme {
 }
 
 /// A tappable track row: artwork, title, user, duration, like button.
+/// Tapping the row opens the track's detail page.
 struct TrackRow: View {
     let track: SCTrack
-    let onPlay: () -> Void
     @EnvironmentObject var likes: LikeStore
     @EnvironmentObject var player: PlayerManager
 
     var body: some View {
-        Button(action: onPlay) {
+        NavigationLink(value: track) {
             HStack(spacing: 12) {
                 ArtworkView(url: track.artworkUrl)
                     .frame(width: 52, height: 52)

@@ -21,9 +21,10 @@ struct SCTrack: Codable, Identifiable {
     let artworkUrl: String?
     let permalinkUrl: String?
     let streamUrl: String?
+    let description: String?
 
     private enum CodingKeys: String, CodingKey {
-        case id, title, user, media, streamUrl
+        case id, title, user, media, streamUrl, description
         case durationMs = "duration"
         case artworkUrl = "artwork_url"
         case permalinkUrl = "permalink_url"
@@ -44,6 +45,7 @@ struct SCTrack: Codable, Identifiable {
         durationMs = (try? c.decode(Int.self, forKey: .durationMs)) ?? 0
         artworkUrl = try? c.decodeIfPresent(String.self, forKey: .artworkUrl)
         permalinkUrl = try? c.decodeIfPresent(String.self, forKey: .permalinkUrl)
+        description = try? c.decodeIfPresent(String.self, forKey: .description)
         let media = try? c.decode(Media.self, forKey: .media)
         streamUrl = media?.transcodings?
             .first(where: { $0.url?.contains("/stream/hls") == true })?.url
@@ -59,6 +61,7 @@ struct SCTrack: Codable, Identifiable {
         try c.encodeIfPresent(artworkUrl, forKey: .artworkUrl)
         try c.encodeIfPresent(permalinkUrl, forKey: .permalinkUrl)
         try c.encodeIfPresent(streamUrl, forKey: .streamUrl)
+        try c.encodeIfPresent(description, forKey: .description)
     }
 
     /// e.g. "3:45" — empty when duration is unknown.
@@ -66,6 +69,16 @@ struct SCTrack: Codable, Identifiable {
         guard durationMs > 0 else { return "" }
         let total = durationMs / 1000
         return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+/// Tracks are compared by id so they can drive navigationDestination.
+extension SCTrack: Hashable {
+    private static func == (lhs: SCTrack, rhs: SCTrack) -> Bool {
+        lhs.id == rhs.id
+    }
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
     }
 }
 

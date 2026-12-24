@@ -3,7 +3,6 @@ import SwiftUI
 /// A user's profile: avatar, name, and their uploaded tracks.
 struct UserProfileView: View {
     let user: SCUser
-    @EnvironmentObject var player: PlayerManager
     @State private var tracks: [SCTrack] = []
     @State private var isLoading = true
 
@@ -37,10 +36,8 @@ struct UserProfileView: View {
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(tracks) { track in
-                            TrackRow(track: track) {
-                                player.playQueue(tracks, start: track)
-                            }
-                            .padding(.horizontal)
+                            TrackRow(track: track)
+                                .padding(.horizontal)
                         }
                     }
                 }
@@ -49,6 +46,9 @@ struct UserProfileView: View {
         }
         .background(Theme.background)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: SCTrack.self) { track in
+            TrackDetailView(track: track)
+        }
         .task {
             isLoading = true
             tracks = (try? await SoundCloudAPI.userTracks(user.id)) ?? []
