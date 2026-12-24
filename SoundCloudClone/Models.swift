@@ -23,7 +23,7 @@ struct SCTrack: Codable, Identifiable {
     let streamUrl: String?
 
     private enum CodingKeys: String, CodingKey {
-        case id, title, user, media
+        case id, title, user, media, streamUrl
         case durationMs = "duration"
         case artworkUrl = "artwork_url"
         case permalinkUrl = "permalink_url"
@@ -48,6 +48,17 @@ struct SCTrack: Codable, Identifiable {
         streamUrl = media?.transcodings?
             .first(where: { $0.url?.contains("/stream/hls") == true })?.url
             ?? media?.transcodings?.first?.url
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(title, forKey: .title)
+        try c.encode(user, forKey: .user)
+        try c.encode(durationMs, forKey: .durationMs)
+        try c.encodeIfPresent(artworkUrl, forKey: .artworkUrl)
+        try c.encodeIfPresent(permalinkUrl, forKey: .permalinkUrl)
+        try c.encodeIfPresent(streamUrl, forKey: .streamUrl)
     }
 
     /// e.g. "3:45" — empty when duration is unknown.

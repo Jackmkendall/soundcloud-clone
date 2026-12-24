@@ -29,7 +29,11 @@ enum SoundCloudAPI {
         var comps = URLComponents(string: "https://api-v2.soundcloud.com" + path)
         var items = params
         items["client_id"] = clientId
-        comps?.queryItems = items.map { URLQueryItem(name: $0.key, value: $1) }
+        var queryItems: [URLQueryItem] = []
+        for (key, value) in items {
+            queryItems.append(URLQueryItem(name: key, value: value))
+        }
+        comps?.queryItems = queryItems
         return comps?.url ?? URL(string: "https://api-v2.soundcloud.com")!
     }
 

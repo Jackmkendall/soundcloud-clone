@@ -1,0 +1,21 @@
+13:07:19.973046 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/bin
+13:07:19.988991 git.c:506               trace: built-in: git push -u origin main
+13:07:19.992991 run-command.c:681       trace: run_command: GIT_DIR=.git git remote-https origin https://github.com/Jackmkendall/soundcloud-clone.git
+13:07:19.994988 run-command.c:963       trace: start_command: git remote-https origin https://github.com/Jackmkendall/soundcloud-clone.git
+13:07:20.008588 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/libexec/git-core
+13:07:20.014588 git.c:816               trace: exec: git-remote-https origin https://github.com/Jackmkendall/soundcloud-clone.git
+13:07:20.014588 run-command.c:681       trace: run_command: git-remote-https origin https://github.com/Jackmkendall/soundcloud-clone.git
+13:07:20.015587 run-command.c:963       trace: start_command: git-remote-https origin https://github.com/Jackmkendall/soundcloud-clone.git
+13:07:20.030749 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/libexec/git-core
+13:07:20.115887 run-command.c:681       trace: run_command: 'git credential-manager get'
+13:07:20.116896 run-command.c:963       trace: start_command: 'C:/Program Files/Git/usr/bin/sh.exe' -c 'git credential-manager get' 'git credential-manager get'
+13:07:20.161050 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/libexec/git-core
+13:07:20.166367 git.c:816               trace: exec: git-credential-manager get
+13:07:20.166367 run-command.c:681       trace: run_command: git-credential-manager get
+13:07:20.166367 run-command.c:963       trace: start_command: git-credential-manager get
+13:07:20.229056 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/libexec/git-core
+13:07:20.233061 git.c:506               trace: built-in: git version
+13:07:20.250487 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/libexec/git-core
+13:07:20.255487 git.c:506               trace: built-in: git config list --show-scope -z
+13:07:20.282484 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/Git/ucrt64/libexec/git-core
+13:07:20.286488 git.c:506               trace: built-in: git config list --show-scope -z --type=path
