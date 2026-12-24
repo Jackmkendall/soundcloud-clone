@@ -34,10 +34,10 @@ struct AccountView: View {
                 .foregroundColor(Theme.orange)
             Text("SoundCloud")
                 .font(.title.bold())
-                .foregroundColor(.white)
+                .foregroundColor(Theme.textPrimary)
             Text("Sign in to see your SoundCloud likes here and keep them synced.")
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundColor(Theme.textSecondary)
                 .multilineTextAlignment(.center)
             Button {
                 auth.login()
@@ -77,10 +77,10 @@ struct AccountView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(auth.me?.username ?? "You")
                             .font(.headline)
-                            .foregroundColor(.white)
+                            .foregroundColor(Theme.textPrimary)
                         Text("Signed in to SoundCloud")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(Theme.textSecondary)
                     }
                     Spacer()
                 }
@@ -88,7 +88,7 @@ struct AccountView: View {
 
                 Text("Your SoundCloud likes")
                     .font(.title2.bold())
-                    .foregroundColor(.white)
+                    .foregroundColor(Theme.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal)
 
@@ -96,12 +96,12 @@ struct AccountView: View {
                     ProgressView()
                 } else if let likesError {
                     Text(likesError)
-                        .foregroundColor(.gray)
+                        .foregroundColor(Theme.textSecondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
                 } else if likes.isEmpty {
                     Text("No SoundCloud likes yet — tap the heart on any track.")
-                        .foregroundColor(.gray)
+                        .foregroundColor(Theme.textSecondary)
                         .padding(.horizontal)
                 } else {
                     LazyVStack(spacing: 0) {

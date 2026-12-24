@@ -24,9 +24,9 @@ struct SearchView: View {
 
                 List {
                     if isSearching {
-                        HStack { ProgressView(); Text("Searching…").foregroundColor(.gray) }
+                        HStack { ProgressView(); Text("Searching…").foregroundColor(Theme.textSecondary) }
                     } else if let errorMessage {
-                        Text(errorMessage).foregroundColor(.gray)
+                        Text(errorMessage).foregroundColor(Theme.textSecondary)
                     } else if mode == .tracks {
                         ForEach(tracks) { track in
                             TrackRow(track: track)
@@ -105,10 +105,10 @@ struct UserRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(user.username)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(Theme.textPrimary)
                 Text("SoundCloud user")
                     .font(.system(size: 12))
-                    .foregroundColor(.gray)
+                    .foregroundColor(Theme.textSecondary)
             }
             Spacer()
         }

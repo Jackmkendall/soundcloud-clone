@@ -12,7 +12,7 @@ struct SoundCloudCloneApp: App {
                 .environmentObject(player)
                 .environmentObject(likes)
                 .environmentObject(auth)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
         }
     }
 }

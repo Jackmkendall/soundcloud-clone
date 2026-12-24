@@ -31,22 +31,22 @@ struct TrackDetailView: View {
                 VStack(spacing: 6) {
                     Text(track.title)
                         .font(.title2.bold())
-                        .foregroundColor(.white)
+                        .foregroundColor(Theme.textPrimary)
                         .multilineTextAlignment(.center)
                     Text(track.user.username)
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(Theme.textSecondary)
                     if !track.durationText.isEmpty {
                         Text(track.durationText)
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(Theme.textSecondary)
                     }
                 }
 
                 if let description = track.description, !description.isEmpty {
                     Text(description)
                         .font(.system(size: 14))
-                        .foregroundColor(.gray)
+                        .foregroundColor(Theme.textSecondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
                 }
@@ -57,7 +57,7 @@ struct TrackDetailView: View {
                     } label: {
                         Image(systemName: likes.isLiked(track.id) ? "heart.fill" : "heart")
                             .font(.title2)
-                            .foregroundColor(likes.isLiked(track.id) ? Theme.orange : .white)
+                            .foregroundColor(likes.isLiked(track.id) ? Theme.orange : Theme.textSecondary)
                     }
                     .buttonStyle(.plain)
 
@@ -75,7 +75,7 @@ struct TrackDetailView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("More from \(track.user.username)")
                         .font(.title3.bold())
-                        .foregroundColor(.white)
+                        .foregroundColor(Theme.textPrimary)
                         .padding(.horizontal)
                     if isLoadingMore {
                         ProgressView()

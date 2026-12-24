@@ -15,7 +15,7 @@ struct HomeView: View {
                     VStack(spacing: 12) {
                         ProgressView()
                         Text("Loading SoundCloud…")
-                            .foregroundColor(.gray)
+                            .foregroundColor(Theme.textSecondary)
                     }
                 } else if let errorMessage {
                     VStack(spacing: 12) {
@@ -37,7 +37,7 @@ struct HomeView: View {
                                         NavigationLink(value: genre) {
                                             Text(genre)
                                                 .font(.system(size: 13, weight: .semibold))
-                                                .foregroundColor(.white)
+                                                .foregroundColor(Theme.textPrimary)
                                                 .padding(.vertical, 8)
                                                 .padding(.horizontal, 14)
                                                 .background(Theme.card)
@@ -53,7 +53,7 @@ struct HomeView: View {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(name)
                                         .font(.title2.bold())
-                                        .foregroundColor(.white)
+                                        .foregroundColor(Theme.textPrimary)
                                         .padding(.horizontal)
                                     ForEach(tracks) { track in
                                         TrackRow(track: track)
@@ -117,19 +117,19 @@ struct GenreResultsView: View {
                 VStack(spacing: 12) {
                     ProgressView()
                     Text("Searching SoundCloud…")
-                        .foregroundColor(.gray)
+                        .foregroundColor(Theme.textSecondary)
                 }
             } else if let errorMessage {
                 VStack(spacing: 12) {
                     Text(errorMessage)
-                        .foregroundColor(.gray)
+                        .foregroundColor(Theme.textSecondary)
                     Button("Retry") { Task { await load() } }
                         .buttonStyle(.borderedProminent)
                         .tint(Theme.orange)
                 }
             } else if tracks.isEmpty {
                 Text("No tracks found for \(genre).")
-                    .foregroundColor(.gray)
+                    .foregroundColor(Theme.textSecondary)
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {

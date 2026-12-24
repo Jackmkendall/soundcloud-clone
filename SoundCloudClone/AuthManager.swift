@@ -9,6 +9,7 @@ final class AuthManager: NSObject, ObservableObject {
     @Published var token: String?
     @Published var me: SCUser?
     @Published var isAuthenticating = false
+    @Published var errorMessage: String?
 
     private let tokenKey = "sc_token_v1"
     private let redirectURI = "https://jackmkendall.github.io/soundcloud-clone/callback"
@@ -20,6 +21,8 @@ final class AuthManager: NSObject, ObservableObject {
     override init() {
         super.init()
         token = UserDefaults.standard.string(forKey: tokenKey)
+        // Make sure we hold a fresh client id before anything needs it.
+        Task { await SoundCloudAPI.refreshClientId() }
         if token != nil {
             Task { await fetchMe() }
         }
@@ -43,8 +46,15 @@ final class AuthManager: NSObject, ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 self.isAuthenticating = false
-                guard error == nil, let callbackURL,
-                      let code = Self.code(from: callbackURL) else { return }
+                if let error {
+                    self.errorMessage = "Sign-in failed. \(error.localizedDescription)"
+                    return
+                }
+                guard let callbackURL,
+                      let code = Self.code(from: callbackURL) else {
+                    self.errorMessage = "Sign-in didn't return a code. Try again."
+                    return
+                }
                 await self.exchangeCode(code)
             }
         }
@@ -79,7 +89,10 @@ final class AuthManager: NSObject, ObservableObject {
 
         guard let (data, _) = try? await URLSession.shared.data(for: req),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let accessToken = json["access_token"] as? String else { return }
+              let accessToken = json["access_token"] as? String else {
+            errorMessage = "SoundCloud rejected the sign-in. Try again."
+            return
+        }
         token = accessToken
         UserDefaults.standard.set(accessToken, forKey: tokenKey)
         await fetchMe()

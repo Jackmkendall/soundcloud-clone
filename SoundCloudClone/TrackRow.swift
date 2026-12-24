@@ -1,10 +1,13 @@
 import SwiftUI
 
+/// SoundCloud's real look: light surfaces, dark text, brand-orange accents.
 enum Theme {
-    /// SoundCloud brand orange.
+    /// SoundCloud brand orange (#FF5500).
     static let orange = Color(red: 1.0, green: 0.33, blue: 0.0)
-    static let background = Color(red: 0.09, green: 0.09, blue: 0.11)
-    static let card = Color(red: 0.15, green: 0.15, blue: 0.18)
+    static let background = Color.white
+    static let card = Color(red: 0.93, green: 0.94, blue: 0.96)
+    static let textPrimary = Color(red: 0.10, green: 0.11, blue: 0.14)
+    static let textSecondary = Color(red: 0.45, green: 0.47, blue: 0.52)
 }
 
 /// A tappable track row: artwork, title, user, duration, like button.
@@ -17,45 +20,46 @@ struct TrackRow: View {
     var body: some View {
         NavigationLink(value: track) {
             HStack(spacing: 12) {
-                ArtworkView(url: track.artworkUrl)
-                    .frame(width: 52, height: 52)
+                ArtworkView(url: track.artworkUrl, size: 60)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(track.title)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Theme.textPrimary)
                         .lineLimit(1)
                     Text(track.user.username)
                         .font(.system(size: 13))
-                        .foregroundColor(.gray)
+                        .foregroundColor(Theme.textSecondary)
                         .lineLimit(1)
                     if !track.durationText.isEmpty {
                         Text(track.durationText)
                             .font(.system(size: 11))
-                            .foregroundColor(.gray)
+                            .foregroundColor(Theme.textSecondary)
                     }
                 }
                 Spacer()
-                Button {
-                    likes.toggle(track)
-                } label: {
-                    Image(systemName: likes.isLiked(track.id) ? "heart.fill" : "heart")
-                        .foregroundColor(likes.isLiked(track.id) ? Theme.orange : .gray)
-                }
-                .buttonStyle(.plain)
                 if player.currentTrack?.id == track.id {
                     Image(systemName: "waveform")
                         .foregroundColor(Theme.orange)
                 }
+                Button {
+                    likes.toggle(track)
+                } label: {
+                    Image(systemName: likes.isLiked(track.id) ? "heart.fill" : "heart")
+                        .foregroundColor(likes.isLiked(track.id) ? Theme.orange : Theme.textSecondary)
+                }
+                .buttonStyle(.plain)
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
         }
         .buttonStyle(.plain)
     }
 }
 
-/// Rounded artwork with a graceful placeholder.
+/// Rounded artwork with a graceful placeholder. The caller controls the size,
+/// so big player screens no longer get a tiny fixed image inside a large frame.
 struct ArtworkView: View {
     let url: String?
+    var size: CGFloat = 52
 
     var body: some View {
         Group {
@@ -69,7 +73,7 @@ struct ArtworkView: View {
                 Theme.card
             }
         }
-        .frame(width: 52, height: 52)
+        .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 }

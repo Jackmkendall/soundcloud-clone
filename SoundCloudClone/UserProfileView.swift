@@ -26,13 +26,13 @@ struct UserProfileView: View {
 
                 Text(user.username)
                     .font(.title2.bold())
-                    .foregroundColor(.white)
+                    .foregroundColor(Theme.textPrimary)
 
                 if isLoading {
                     ProgressView()
                 } else if tracks.isEmpty {
                     Text("No public tracks.")
-                        .foregroundColor(.gray)
+                        .foregroundColor(Theme.textSecondary)
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(tracks) { track in

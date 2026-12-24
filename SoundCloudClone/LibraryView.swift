@@ -11,12 +11,12 @@ struct LibraryView: View {
                     VStack(spacing: 10) {
                         Image(systemName: "heart")
                             .font(.largeTitle)
-                            .foregroundColor(.gray)
+                            .foregroundColor(Theme.textSecondary)
                         Text("No liked tracks yet.")
-                            .foregroundColor(.gray)
+                            .foregroundColor(Theme.textSecondary)
                         Text("Tap the heart on any track to save it here.")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundColor(Theme.textSecondary)
                     }
                 } else {
                     List {
