@@ -5,7 +5,7 @@ import AuthenticationServices
 /// Handles SoundCloud OAuth login, keeps the access token, and loads the
 /// signed-in user profile. Token survives restarts via UserDefaults.
 @MainActor
-final class AuthManager: ObservableObject {
+final class AuthManager: NSObject, ObservableObject {
     @Published var token: String?
     @Published var me: SCUser?
     @Published var isAuthenticating = false
@@ -18,6 +18,7 @@ final class AuthManager: ObservableObject {
     var isSignedIn: Bool { token != nil }
 
     init() {
+        super.init()
         token = UserDefaults.standard.string(forKey: tokenKey)
         if token != nil {
             Task { await fetchMe() }
