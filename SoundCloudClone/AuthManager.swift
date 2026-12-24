@@ -17,7 +17,7 @@ final class AuthManager: NSObject, ObservableObject {
 
     var isSignedIn: Bool { token != nil }
 
-    init() {
+    override init() {
         super.init()
         token = UserDefaults.standard.string(forKey: tokenKey)
         if token != nil {
